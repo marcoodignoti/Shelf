@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Locator } from "@playwright/test";
 
 const tinyPdfFixture = createBlankPdfFixture(1);
 const multiPagePdfFixture = createBlankPdfFixture(8);
@@ -1016,6 +1016,49 @@ test("keeps Studio panels side by side at ordinary desktop widths", async ({ pag
   expect(Math.abs(noteBox!.y - pdfBox!.y)).toBeLessThan(120);
   expect(noteBox!.x).toBeGreaterThan(pdfBox!.x + pdfBox!.width);
 });
+
+for (const { name, width, height } of [
+  { name: "at 1280x860 with the sidebar open", width: 1280, height: 860 },
+  { name: "at the narrowest side-by-side split", width: 950, height: 860 },
+]) {
+  test(`keeps PDF floating controls inside the PDF panel ${name}`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await page.goto("/", { waitUntil: "domcontentloaded" });
+    await page.getByRole("button", { name: "Import PDF" }).click();
+    await expect(page.locator(".on-studio-page-total", { hasText: "1" })).toBeVisible({ timeout: 60_000 });
+
+    const pdfPanel = page.getByLabel("PDF panel");
+    const controls = pdfPanel.locator(".on-studio-pdf-floating-controls");
+    const panelBox = (await pdfPanel.boundingBox())!;
+    const noteBox = (await page.getByLabel("Notes panel").boundingBox())!;
+    // Guard the premise: sidebar open, panels side by side, PDF panel narrow.
+    expect(panelBox.x).toBeGreaterThan(200);
+    expect(noteBox.x).toBeGreaterThan(panelBox.x + panelBox.width);
+    expect(panelBox.width).toBeLessThan(330);
+
+    const expectInsidePanel = async (locator: Locator) => {
+      const box = (await locator.boundingBox())!;
+      expect(box.x).toBeGreaterThanOrEqual(panelBox.x);
+      expect(box.x + box.width).toBeLessThanOrEqual(panelBox.x + panelBox.width);
+      expect(box.y).toBeGreaterThanOrEqual(panelBox.y);
+      expect(box.y + box.height).toBeLessThanOrEqual(panelBox.y + panelBox.height);
+    };
+
+    await expectInsidePanel(controls);
+    const items = controls.locator("button, input");
+    await expect(items).toHaveCount(7);
+    for (const item of await items.all()) {
+      await expectInsidePanel(item);
+      // A trial click fails when another element covers the control.
+      await item.click({ trial: true });
+    }
+
+    await page.getByTitle("PDF view options").click();
+    await expectInsidePanel(page.locator(".on-studio-pdf-view-menu"));
+    await page.getByRole("menuitemradio", { name: "Two pages" }).click();
+    await expect(page.locator("[data-pdf-view-mode='two-page']")).toBeVisible();
+  });
+}
 
 test("does not show a window-level horizontal scrollbar in Studio split view", async ({ page }) => {
   await page.setViewportSize({ width: 1600, height: 900 });
