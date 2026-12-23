@@ -21,6 +21,7 @@ const APP_PROTOCOL = "opennotion-app";
 const APP_RENDERER_HOST = "renderer";
 const APP_ASSET_HOST = "asset";
 const LEGACY_TAURI_CONFIG_DIR = "org.opennotion.desktop";
+const LAST_OPEN_DIRECTORY_KEY = "last_open_directory";
 const MAX_DIALOG_FILTERS = 10;
 const MAX_DIALOG_EXTENSIONS = 20;
 const MAC_WEBAUTHN_PROMPT_REASON = "sign in to $1";
@@ -775,6 +776,28 @@ function normalizeOpenDialogOptions(options = {}) {
   };
 }
 
+// Since Electron 43, open dialogs without a defaultPath always start in
+// Downloads and the OS no longer restores the last-used folder, so remember
+// it ourselves.
+async function showOpenDialog(parent, options) {
+  const lastDirectory = createBackend().readMetadataValue(
+    LAST_OPEN_DIRECTORY_KEY,
+  );
+  const result = await dialog.showOpenDialog(
+    parent,
+    lastDirectory && fs.existsSync(lastDirectory)
+      ? { ...options, defaultPath: lastDirectory }
+      : options,
+  );
+  if (!result.canceled && result.filePaths[0]) {
+    createBackend().writeMetadataValue(
+      LAST_OPEN_DIRECTORY_KEY,
+      path.dirname(result.filePaths[0]),
+    );
+  }
+  return result;
+}
+
 function normalizeSaveDialogOptions(options = {}) {
   const safeOptions = isRecord(options) ? options : {};
   return {
@@ -882,7 +905,7 @@ function registerIpc() {
   ipcMain.handle("opennotion:dialog-open", async (event, options = {}) => {
     requireTrustedSender(event);
     const parent = parentWindowForEvent(event);
-    const result = await dialog.showOpenDialog(
+    const result = await showOpenDialog(
       parent,
       normalizeOpenDialogOptions(options),
     );
@@ -929,7 +952,7 @@ function registerIpc() {
   ipcMain.handle("opennotion:backup-import", async (event, options = {}) => {
     requireTrustedSender(event);
     const safeOptions = isRecord(options) ? options : {};
-    const result = await dialog.showOpenDialog(
+    const result = await showOpenDialog(
       parentWindowForEvent(event),
       normalizeOpenDialogOptions({
         multiple: false,
@@ -951,7 +974,7 @@ function registerIpc() {
     async (event, options = {}) => {
       requireTrustedSender(event);
       const safeOptions = isRecord(options) ? options : {};
-      const result = await dialog.showOpenDialog(
+      const result = await showOpenDialog(
         parentWindowForEvent(event),
         normalizeOpenDialogOptions({
           multiple: false,
@@ -982,7 +1005,7 @@ function registerIpc() {
       ) {
         throw new Error("document id is required");
       }
-      const result = await dialog.showOpenDialog(
+      const result = await showOpenDialog(
         parentWindowForEvent(event),
         normalizeOpenDialogOptions({
           multiple: false,
@@ -1012,7 +1035,7 @@ function registerIpc() {
       ) {
         throw new Error("page id is required");
       }
-      const result = await dialog.showOpenDialog(
+      const result = await showOpenDialog(
         parentWindowForEvent(event),
         normalizeOpenDialogOptions({
           multiple: false,
@@ -1029,7 +1052,7 @@ function registerIpc() {
 
   ipcMain.handle("opennotion:profile-avatar-import", async (event) => {
     requireTrustedSender(event);
-    const result = await dialog.showOpenDialog(
+    const result = await showOpenDialog(
       parentWindowForEvent(event),
       normalizeOpenDialogOptions({
         multiple: false,
@@ -1054,7 +1077,7 @@ function registerIpc() {
         throw new Error("page id is required");
       }
       const kind = options.kind === "video" ? "video" : "image";
-      const result = await dialog.showOpenDialog(
+      const result = await showOpenDialog(
         parentWindowForEvent(event),
         normalizeOpenDialogOptions({
           multiple: true,
@@ -1096,7 +1119,7 @@ function registerIpc() {
   ipcMain.handle("opennotion:import-page-file", async (event, options = {}) => {
     requireTrustedSender(event);
     const parent = parentWindowForEvent(event);
-    const result = await dialog.showOpenDialog(
+    const result = await showOpenDialog(
       parent,
       normalizeOpenDialogOptions(options),
     );
