@@ -1391,6 +1391,85 @@
     transform: translateX(-50%);
   }
 
+  /* The bar adapts to its own panel, not the window: the PDF panel can be
+     narrow at any window size depending on the sidebar and split ratio. */
+  .on-studio-pdf-panel {
+    container: studio-pdf-panel / inline-size;
+  }
+
+  /* Centered on its button, the view menu would overflow the panel: align it
+     to the end of the bar instead. */
+  @container studio-pdf-panel (max-width: 36rem) {
+    .on-studio-pdf-floating-view-mode {
+      position: static;
+    }
+
+    .on-studio-pdf-floating-view-mode .on-studio-pdf-view-menu {
+      right: 0;
+      left: auto;
+      min-width: min(15rem, calc(100cqw - 1rem));
+      transform: none;
+    }
+  }
+
+  /* Compact single row. */
+  @container studio-pdf-panel (max-width: 25rem) {
+    .on-studio-pdf-floating-controls {
+      width: max-content;
+      max-width: calc(100cqw - 1rem);
+      gap: 0.125rem;
+      padding: 0.25rem;
+    }
+
+    .on-studio-pdf-floating-controls .on-icon-button {
+      width: 1.75rem;
+      flex-shrink: 0;
+    }
+
+    .on-studio-pdf-floating-controls .on-studio-page-indicator {
+      width: 5rem;
+      min-width: 3.5rem;
+      flex-shrink: 1;
+      gap: 0;
+    }
+
+    .on-studio-pdf-floating-controls .on-studio-page-input {
+      width: 100%;
+      padding: 0;
+    }
+
+    .on-studio-pdf-floating-controls .on-studio-zoom-button {
+      min-width: 2.75rem;
+      flex-shrink: 0;
+      padding: 0 0.25rem;
+    }
+
+    .on-studio-pdf-floating-divider {
+      display: none;
+    }
+  }
+
+  /* Two rows: page navigation above, zoom and view mode below. */
+  @container studio-pdf-panel (max-width: 17.5rem) {
+    .on-studio-pdf-floating-controls {
+      width: 11.5rem;
+      flex-wrap: wrap;
+      justify-content: center;
+      border-radius: 1.25rem;
+    }
+
+    .on-studio-page-indicator + .on-icon-button + .on-studio-pdf-floating-divider {
+      display: block;
+      width: 100%;
+      height: 0;
+      margin: 0;
+    }
+
+    .on-studio-pdf-view-shortcut {
+      display: none;
+    }
+  }
+
   @media (max-width: 980px) {
     .on-studio-toolbar-title {
       display: none;

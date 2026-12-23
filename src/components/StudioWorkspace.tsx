@@ -418,7 +418,7 @@ export function StudioWorkspace({
   };
 
   const pdfPanel = (
-    <section className="on-studio-panel min-w-0 t" aria-label={t("studio.pdfPanelAriaLabel")}>
+    <section className="on-studio-panel on-studio-pdf-panel min-w-0 t" aria-label={t("studio.pdfPanelAriaLabel")}>
       {pdfLoadFailed ? (
         <div className="flex h-full items-center justify-center px-8 text-center text-sm text-muted-foreground">
           <div className="max-w-sm">
