@@ -39,7 +39,7 @@ corresponding packages and review transitive dependency obligations.
 | `autoprefixer` | 10.5.0 | MIT |
 | `concurrently` | 10.0.3 | MIT |
 | `cross-env` | 10.1.0 | MIT |
-| `electron` | 40.10.2 | MIT |
+| `electron` | 45.8.2 | MIT |
 | `postcss` | 8.5.14 | MIT |
 | `rcedit` | 5.0.2 | MIT |
 | `tailwindcss` | 4.3.0 | MIT |
