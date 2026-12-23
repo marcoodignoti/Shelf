@@ -17,7 +17,7 @@ corresponding packages and review transitive dependency obligations.
 | `@mantine/core` | 9.2.1 | MIT |
 | `@mantine/hooks` | 9.2.1 | MIT |
 | `clsx` | 2.1.1 | MIT |
-| `katex` | 0.17.0 | MIT |
+| `katex` | 0.19.1 | MIT |
 | `lucide-react` | 1.16.0 | ISC |
 | `pdfjs-dist` | 5.7.284 | Apache-2.0 |
 | `react` | 19.2.6 | MIT |
