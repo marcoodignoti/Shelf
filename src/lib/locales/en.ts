@@ -92,6 +92,7 @@ export const en = {
   "settings.updates.eta": "{eta} left",
   "settings.updates.noBuild": "No build for this device",
   "settings.updates.upToDate": "Shelf is up to date.",
+  "settings.updates.unsupported": "Shelf {version} requires macOS {minimum} or later. You can keep using this version.",
   "settings.updates.disabled": "Update checks are disabled.",
   "settings.updates.checkFailed": "Update check failed: {message}",
   "settings.updates.downloaded": "Downloaded and verified update.",

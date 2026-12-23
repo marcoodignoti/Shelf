@@ -98,10 +98,14 @@ const winArtifactPath = path.join(root, "dist-electron", winArtifact);
 const winInstallerArtifactPath = path.join(root, "dist-electron", winInstallerArtifact);
 const outputPath = path.resolve(root, env("SHELF_UPDATE_MANIFEST_OUT", env("OPENNOTION_UPDATE_MANIFEST_OUT", "dist-electron/beta-update.json")));
 
+const minimumMacosVersion = packageJson.build.mac.minimumSystemVersion;
+
 const downloads = {
   macosArm64: optionalDownload(macArtifactPath, {
     url: `${baseUrl}/${macArtifact}`,
-    label: "macOS Apple Silicon",
+    // Releases up to 0.5.0 ignore minimumSystemVersion but do show the label.
+    label: `macOS Apple Silicon (macOS ${minimumMacosVersion} or later)`,
+    minimumSystemVersion: minimumMacosVersion,
   }),
   windowsX64: optionalDownload(winArtifactPath, {
     url: `${baseUrl}/${winArtifact}`,

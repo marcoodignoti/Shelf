@@ -1,8 +1,9 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   BACKUP_MAX_PAGES,
   BACKUP_MAX_TEXT_LENGTH,
   BACKUP_MAX_TITLE_LENGTH,
+  backupFileName,
   buildBackup,
   parseBackup,
   prepareImportedPages,
@@ -104,5 +105,17 @@ describe("prepareImportedPages", () => {
         updated_at: "2026-05-18T11:00:00.000Z",
       },
     ]);
+  });
+});
+
+describe("backupFileName", () => {
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
+
+  it("uses the local calendar day, not the UTC one", () => {
+    vi.stubEnv("TZ", "Europe/Rome");
+    expect(backupFileName(new Date("2026-12-23T23:11:00.000Z"))).toBe("shelf-backup-2026-12-24.shelf");
+    expect(backupFileName(new Date("2026-01-05T12:00:00.000Z"))).toBe("shelf-backup-2026-01-05.shelf");
   });
 });

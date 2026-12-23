@@ -63,6 +63,16 @@ describe("UpdatesSection Component", () => {
     });
   });
 
+  it("explains which macOS an unsupported update needs and offers no download", async () => {
+    vi.mocked(checkForBetaUpdate).mockResolvedValue({ status: "unsupported", version: "0.6.0", minimumSystemVersion: "13.0" });
+
+    render(<UpdatesSection />);
+    fireEvent.click(screen.getByRole("button", { name: "Check" }));
+
+    expect(await screen.findByText(/Shelf 0\.6\.0 requires macOS 13\.0 or later/)).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /Download/ })).not.toBeInTheDocument();
+  });
+
   it("updates state to available and displays manifest, letting user trigger download", async () => {
     const mockDownload = {
       label: "macOS DMG",

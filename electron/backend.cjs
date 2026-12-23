@@ -74,10 +74,12 @@ class ShelfBackend {
     revealPath,
     openExternalUrl,
     updateManifestPublicKey: publicKey,
+    systemVersion,
   }) {
     this.appConfigDir = appConfigDir;
     this.downloadsDir = downloadsDir || path.join(appConfigDir, "downloads");
     this.updateManifestPublicKey = updateManifestPublicKey(publicKey);
+    this.systemVersion = systemVersion;
     this.verifiedUpdateDownloads = new Map();
     this.verifiedDownloadsByFingerprint = new Map();
     this.activeUpdateDownloads = new Map();

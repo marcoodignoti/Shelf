@@ -1,4 +1,4 @@
-const { spawnSync } = require("node:child_process");
+const { execFileSync, spawnSync } = require("node:child_process");
 const fs = require("node:fs");
 const os = require("node:os");
 const path = require("node:path");
@@ -140,6 +140,11 @@ async function main() {
   fs.copyFileSync(appIcon, path.join(resourcesDir, "app-icon.icns"));
 
   const plist = path.join(appDir, "Contents", "Info.plist");
+  const electronMinimum = execFileSync("/usr/libexec/PlistBuddy", ["-c", "Print :LSMinimumSystemVersion", plist], { encoding: "utf8" }).trim();
+  const declaredMinimum = packageJson.build.mac.minimumSystemVersion;
+  if (electronMinimum !== declaredMinimum) {
+    throw new Error(`Electron requires macOS ${electronMinimum}, but package.json build.mac.minimumSystemVersion is ${declaredMinimum}`);
+  }
   run("/usr/libexec/PlistBuddy", ["-c", "Set :CFBundleName Shelf", plist]);
   run("/usr/libexec/PlistBuddy", ["-c", "Set :CFBundleDisplayName Shelf", plist]);
   run("/usr/libexec/PlistBuddy", ["-c", "Set :CFBundleIdentifier com.marcodignoti.shelf", plist]);

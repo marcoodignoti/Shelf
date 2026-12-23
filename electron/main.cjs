@@ -113,6 +113,7 @@ function createBackend() {
     openPath: (filePath) => shell.openPath(filePath),
     revealPath: (filePath) => shell.showItemInFolder(filePath),
     openExternalUrl: (url) => shell.openExternal(url),
+    systemVersion: process.getSystemVersion(),
   });
   return backend;
 }
