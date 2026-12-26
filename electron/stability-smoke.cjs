@@ -59,7 +59,10 @@ async function main() {
 
   try {
     const window = await app.firstWindow({ timeout: 15000 });
-    await window.waitForLoadState("domcontentloaded", { timeout: 15000 });
+    // The window can still show its initial blank page here; wait for the app
+    // itself, or the navigation interrupts the calls below.
+    await window.waitForURL("opennotion-app://renderer/**", { timeout: 15000 });
+    await window.getByRole("button", { name: "New page" }).first().waitFor({ timeout: 15000 });
 
     const result = await window.evaluate(
       async ({ pngPath, badPngPath, pdfPath, invalidBackupPath, pngBytes, mp4Bytes }) => {
