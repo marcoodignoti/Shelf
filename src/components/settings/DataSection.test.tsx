@@ -29,7 +29,8 @@ vi.mock("../../store/useUIStore", () => ({
   ),
 }));
 
-vi.mock("../../lib/backup", () => ({
+vi.mock("../../lib/backup", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../../lib/backup")>()),
   exportWorkspaceBackupWithDialog: vi.fn(),
   importWorkspaceBackupWithDialog: vi.fn(),
 }));

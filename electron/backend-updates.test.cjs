@@ -146,3 +146,38 @@ test("cancelled update downloads restore the verified token for retry", async ()
     global.fetch = originalFetch;
   }
 });
+
+test("downloads that need a newer system are flagged and get no token", () => {
+  const { createUpdateBackend } = require("./backend-updates.cjs");
+  const macosDownload = (systemVersion, minimumSystemVersion) => {
+    const updates = createUpdateBackend({ systemVersion, verifiedUpdateDownloads: new Map() });
+    return updates.rememberVerifiedUpdateDownloads({
+      version: "9.9.9",
+      downloads: {
+        macosArm64: {
+          url: "https://github.com/marcoodignoti/Shelf/releases/download/v9.9.9/Shelf_9.9.9_arm64.dmg",
+          sha256: "a".repeat(64),
+          label: "macOS",
+          ...(minimumSystemVersion === undefined ? {} : { minimumSystemVersion }),
+        },
+      },
+    }).downloads.macosArm64;
+  };
+
+  const blocked = macosDownload("12.7.6", "13.0");
+  assert.equal(blocked.unsupportedSystem, true);
+  assert.equal(blocked.downloadToken, undefined);
+
+  for (const [system, minimum] of [
+    ["13.0", "13.0"],
+    ["13", "13.0"],
+    ["26.1", "13.0"],
+    ["12.7.6", undefined],
+    ["12.7.6", "not a version"],
+    [undefined, "13.0"],
+  ]) {
+    const allowed = macosDownload(system, minimum);
+    assert.equal(allowed.unsupportedSystem, undefined, `${system} / ${minimum}`);
+    assert.equal(typeof allowed.downloadToken, "string", `${system} / ${minimum}`);
+  }
+});

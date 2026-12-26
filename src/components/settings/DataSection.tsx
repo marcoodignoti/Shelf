@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useAppStore } from '../../store/useAppStore';
-import { exportWorkspaceBackupWithDialog, importWorkspaceBackupWithDialog } from '../../lib/backup';
+import { backupFileName, exportWorkspaceBackupWithDialog, importWorkspaceBackupWithDialog } from '../../lib/backup';
 import { useT } from '../../lib/i18n';
 import { Download, Upload } from 'lucide-react';
 
@@ -11,7 +11,7 @@ export function DataSection() {
 
   const handleExport = async () => {
     try {
-      const exportedCount = await exportWorkspaceBackupWithDialog(`shelf-backup-${new Date().toISOString().slice(0, 10)}.shelf`);
+      const exportedCount = await exportWorkspaceBackupWithDialog(backupFileName());
       if (exportedCount === null) return;
       const message = t('settings.data.exported', { count: String(exportedCount) });
       setBackupStatus(message);

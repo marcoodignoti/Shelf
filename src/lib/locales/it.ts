@@ -94,6 +94,7 @@ export const it: Record<keyof typeof en, string> = {
   "settings.updates.eta": "{eta} rimanenti",
   "settings.updates.noBuild": "Nessuna build per questo dispositivo",
   "settings.updates.upToDate": "Shelf è aggiornato.",
+  "settings.updates.unsupported": "Shelf {version} richiede macOS {minimum} o successivo. Puoi continuare a usare questa versione.",
   "settings.updates.disabled": "I controlli degli aggiornamenti sono disattivati.",
   "settings.updates.checkFailed": "Controllo aggiornamenti non riuscito: {message}",
   "settings.updates.downloaded": "Aggiornamento scaricato e verificato.",

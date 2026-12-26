@@ -3,6 +3,7 @@ import {
   BACKUP_MAX_PAGES,
   BACKUP_MAX_TEXT_LENGTH,
   BACKUP_MAX_TITLE_LENGTH,
+  backupFileName,
   buildBackup,
   parseBackup,
   prepareImportedPages,
@@ -104,5 +105,17 @@ describe("prepareImportedPages", () => {
         updated_at: "2026-05-18T11:00:00.000Z",
       },
     ]);
+  });
+});
+
+describe("backupFileName", () => {
+  it("uses the local calendar day, not the UTC one", () => {
+    // Just after midnight in Italy. The UTC value is stubbed because the TZ
+    // variable cannot switch the time zone of a running process on Windows.
+    const justAfterMidnight = new Date(2026, 11, 24, 0, 11);
+    justAfterMidnight.toISOString = () => "2026-12-23T23:11:00.000Z";
+
+    expect(backupFileName(justAfterMidnight)).toBe("shelf-backup-2026-12-24.shelf");
+    expect(backupFileName(new Date(2026, 0, 5, 23, 49))).toBe("shelf-backup-2026-01-05.shelf");
   });
 });

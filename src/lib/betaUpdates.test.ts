@@ -201,4 +201,27 @@ describe("beta update manifest", () => {
     });
     expect(fetchMock).toHaveBeenCalledTimes(2);
   });
+
+  it("reports an update the current system cannot run instead of offering it", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => ({
+      ok: true,
+      json: async () => ({
+        version: "99.0.0",
+        channel: "stable",
+        publishedAt: "2026-06-04T00:00:00.000Z",
+        title: "Shelf",
+        summary: "Needs a newer macOS.",
+        downloads: {
+          macosArm64: { url: VALID_MAC_URL, label: "macOS", sha256: VALID_SHA, minimumSystemVersion: "13.0", unsupportedSystem: true },
+        },
+      }),
+    })));
+    vi.stubGlobal("navigator", { platform: "MacIntel", userAgent: "macOS" });
+
+    await expect(checkForBetaUpdate()).resolves.toEqual({
+      status: "unsupported",
+      version: "99.0.0",
+      minimumSystemVersion: "13.0",
+    });
+  });
 });

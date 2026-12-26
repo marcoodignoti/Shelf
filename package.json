@@ -86,6 +86,9 @@
         "repo": "Shelf"
       }
     ],
+    "mac": {
+      "minimumSystemVersion": "13.0"
+    },
     "win": {
       "target": [
         {

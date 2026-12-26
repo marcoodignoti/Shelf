@@ -21,6 +21,12 @@ not use background installer metadata for update discovery.
    artifacts whose SHA-256 does not match the manifest.
 4. Tester replaces the app manually.
 
+The macOS download carries `minimumSystemVersion`, read from
+`build.mac.minimumSystemVersion` in `package.json`; packaging fails if it does
+not match the bundled Electron. On an older macOS the app explains the
+requirement instead of offering the download. Releases up to 0.5.0 do not know
+this field: they only show the requirement in the download label.
+
 On macOS, testers can alternatively use the Homebrew beta cask documented in
 [`homebrew.md`](homebrew.md). Windows portable testers use the guided ZIP
 download. Windows installer testers use the guided installer download.
@@ -121,7 +127,8 @@ https://github.com/marcoodignoti/Shelf/releases/download/beta/beta-update.json
     "downloads": {
       "macosArm64": {
         "url": "https://github.com/marcoodignoti/Shelf/releases/download/v0.1.1/Shelf_0.1.1_arm64.dmg",
-        "label": "macOS Apple Silicon",
+        "label": "macOS Apple Silicon (macOS 13.0 or later)",
+        "minimumSystemVersion": "13.0",
         "sha256": "..."
       },
       "windowsX64": {

@@ -17,6 +17,9 @@ export type BetaUpdateDownload = {
   sha256: string;
   size?: string;
   downloadToken?: string;
+  minimumSystemVersion?: string;
+  /** Set by the backend when this computer is older than `minimumSystemVersion`. */
+  unsupportedSystem?: true;
 };
 
 export type VerifiedUpdateDownload = {
@@ -60,6 +63,7 @@ export type BetaUpdateManifest = {
 export type BetaUpdateState =
   | { status: "idle" | "checking" | "current" | "disabled" }
   | { status: "available"; manifest: BetaUpdateManifest; download: BetaUpdateDownload | null }
+  | { status: "unsupported"; version: string; minimumSystemVersion: string }
   | { status: "error"; message: string };
 
 const MAX_CHANGE_ITEMS = 5;
@@ -125,6 +129,8 @@ function parseDownload(value: unknown): BetaUpdateDownload | undefined {
 	    sha256: record.sha256.toLowerCase(),
 	    ...(isString(record.size) ? { size: record.size } : {}),
 	    ...(isString(record.downloadToken) ? { downloadToken: record.downloadToken } : {}),
+	    ...(isString(record.minimumSystemVersion) ? { minimumSystemVersion: record.minimumSystemVersion } : {}),
+	    ...(record.unsupportedSystem === true ? { unsupportedSystem: true as const } : {}),
 	  };
 }
 
@@ -269,11 +275,16 @@ export async function checkForBetaUpdate(): Promise<BetaUpdateState> {
           return { status: "current" };
         }
 
-        return {
-          status: "available",
-          manifest,
-          download: downloadForCurrentPlatform(manifest),
-        };
+        const download = downloadForCurrentPlatform(manifest);
+        if (download?.unsupportedSystem && download.minimumSystemVersion) {
+          return {
+            status: "unsupported",
+            version: manifest.version,
+            minimumSystemVersion: download.minimumSystemVersion,
+          };
+        }
+
+        return { status: "available", manifest, download };
       } catch (error: unknown) {
         lastError = error;
       }

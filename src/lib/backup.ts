@@ -104,6 +104,12 @@ export function parseBackup(raw: string): WorkspaceBackup {
   };
 }
 
+export function backupFileName(date = new Date()): string {
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  return `shelf-backup-${date.getFullYear()}-${month}-${day}.shelf`;
+}
+
 export async function exportWorkspaceBackupWithDialog(defaultPath: string, exportedAt = new Date().toISOString()): Promise<number | null> {
   return await exportBackupWithDialog({ defaultPath, exportedAt });
 }

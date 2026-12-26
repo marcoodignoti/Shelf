@@ -157,6 +157,11 @@ export function UpdatesSection() {
         {updateState.status === 'current' && (
           <div className="on-settings-status">{t('settings.updates.upToDate')}</div>
         )}
+        {updateState.status === 'unsupported' && (
+          <div className="on-settings-status">
+            {t('settings.updates.unsupported', { version: updateState.version, minimum: updateState.minimumSystemVersion })}
+          </div>
+        )}
         {updateState.status === 'disabled' && (
           <div className="on-settings-status">{t('settings.updates.disabled')}</div>
         )}

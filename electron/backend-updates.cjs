@@ -15,6 +15,21 @@ const {
   trustedUpdateDownload,
 } = require("./backend-helpers.cjs");
 
+const SYSTEM_VERSION_PATTERN = /^\d+(\.\d+)*$/;
+
+// Missing or malformed versions never block an update.
+function systemIsOlderThan(systemVersion, minimumSystemVersion) {
+  const [current, minimum] = [systemVersion, minimumSystemVersion].map((value) =>
+    SYSTEM_VERSION_PATTERN.test(value) ? String(value).split(".").map(Number) : null,
+  );
+  if (!current || !minimum) return false;
+  for (let index = 0; index < minimum.length; index += 1) {
+    const delta = (current[index] ?? 0) - minimum[index];
+    if (delta !== 0) return delta < 0;
+  }
+  return false;
+}
+
 function createUpdateBackend(context) {
   function emitDownloadProgress(onProgress, progress) {
     if (typeof onProgress !== "function") return;
@@ -87,6 +102,10 @@ function createUpdateBackend(context) {
       for (const key of Object.keys(downloads)) {
         const download = trustedUpdateDownload(downloads[key]);
         if (!download) continue;
+        if (systemIsOlderThan(context.systemVersion, downloads[key].minimumSystemVersion)) {
+          downloads[key] = { ...downloads[key], unsupportedSystem: true };
+          continue;
+        }
         const fingerprint = `${download.url}\0${download.sha256}`;
         let downloadToken;
         const existingToken = context.verifiedDownloadsByFingerprint?.get(fingerprint);
