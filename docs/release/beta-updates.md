@@ -42,7 +42,12 @@ npm run release:update-keypair
 Put the public key in `electron/update-public-key.pem`. Store the private key in
 a local secret manager or GitHub Actions secret, never in git.
 
-After packaging the beta artifacts, generate:
+Write the text of the in-app update notice in `docs/release/notes/v<version>.json`
+(`summary` and one to five `changes`). The publish workflow reads it from there,
+and `npm run test:scripts` fails if the current version has none.
+
+After packaging the beta artifacts, generate the manifest. `SHELF_UPDATE_SUMMARY`
+and `SHELF_UPDATE_CHANGES` are optional and override the notice file:
 
 ```sh
 SHELF_UPDATE_PRIVATE_KEY_PATH=.secrets/shelf-update-private.pem \

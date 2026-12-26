@@ -1,0 +1,10 @@
+{
+  "summary": "Recover deleted items and earlier versions of your notes, and back up the whole workspace in one file.",
+  "changes": [
+    "On a Mac, this update requires macOS 13 or later. On macOS 12, do not install it: the app will not open.",
+    "Trash: restore deleted pages, PDFs, and projects for 30 days.",
+    "Version history: browse and restore earlier versions of a note.",
+    "Complete backups: one .shelf file with pages, media, and PDFs.",
+    "Safer saving, a faster sidebar, and security updates."
+  ]
+}
