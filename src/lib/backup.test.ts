@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import {
   BACKUP_MAX_PAGES,
   BACKUP_MAX_TEXT_LENGTH,
@@ -109,13 +109,13 @@ describe("prepareImportedPages", () => {
 });
 
 describe("backupFileName", () => {
-  afterEach(() => {
-    vi.unstubAllEnvs();
-  });
-
   it("uses the local calendar day, not the UTC one", () => {
-    vi.stubEnv("TZ", "Europe/Rome");
-    expect(backupFileName(new Date("2026-12-23T23:11:00.000Z"))).toBe("shelf-backup-2026-12-24.shelf");
-    expect(backupFileName(new Date("2026-01-05T12:00:00.000Z"))).toBe("shelf-backup-2026-01-05.shelf");
+    // Just after midnight in Italy. The UTC value is stubbed because the TZ
+    // variable cannot switch the time zone of a running process on Windows.
+    const justAfterMidnight = new Date(2026, 11, 24, 0, 11);
+    justAfterMidnight.toISOString = () => "2026-12-23T23:11:00.000Z";
+
+    expect(backupFileName(justAfterMidnight)).toBe("shelf-backup-2026-12-24.shelf");
+    expect(backupFileName(new Date(2026, 0, 5, 23, 49))).toBe("shelf-backup-2026-01-05.shelf");
   });
 });
