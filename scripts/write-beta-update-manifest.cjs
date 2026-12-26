@@ -1,6 +1,7 @@
 const fs = require("node:fs");
 const path = require("node:path");
 const crypto = require("node:crypto");
+const { readReleaseNotice } = require("./release-notice.cjs");
 
 const root = path.resolve(__dirname, "..");
 const packageJson = require(path.join(root, "package.json"));
@@ -45,13 +46,7 @@ function canonicalJson(value) {
 
 function changesFromEnv() {
   const raw = env("SHELF_UPDATE_CHANGES", env("OPENNOTION_UPDATE_CHANGES"));
-  if (!raw) {
-    return [
-      "Beta stability improvements.",
-      "Small UI and workflow fixes.",
-      "Tester feedback cleanup.",
-    ];
-  }
+  if (!raw) return null;
 
   return raw
     .split(/\r?\n|;/)
@@ -125,13 +120,19 @@ if (Object.keys(downloads).length === 0) {
   throw new Error("At least one release artifact is required for the update manifest");
 }
 
+const summaryOverride = env("SHELF_UPDATE_SUMMARY", env("OPENNOTION_UPDATE_SUMMARY"));
+const changesOverride = changesFromEnv();
+const notice = summaryOverride && changesOverride
+  ? { summary: summaryOverride, changes: changesOverride }
+  : readReleaseNotice(version);
+
 const manifest = {
   version,
   channel: env("SHELF_UPDATE_CHANNEL", env("OPENNOTION_UPDATE_CHANNEL", "stable")),
   publishedAt: env("SHELF_UPDATE_PUBLISHED_AT", env("OPENNOTION_UPDATE_PUBLISHED_AT", new Date().toISOString())),
   title: env("SHELF_UPDATE_TITLE", env("OPENNOTION_UPDATE_TITLE", `Shelf ${version}`)),
-  summary: env("SHELF_UPDATE_SUMMARY", env("OPENNOTION_UPDATE_SUMMARY", "New Shelf build is ready.")),
-  changes: changesFromEnv(),
+  summary: summaryOverride || notice.summary,
+  changes: changesOverride || notice.changes,
   downloads,
 };
 
